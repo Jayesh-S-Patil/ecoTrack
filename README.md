@@ -33,7 +33,7 @@ Make carbon footprints easy to measure and act on, so individuals can cut emissi
 | ![Dashboard](screenshots/1-dashboard.png) | ![Plan](screenshots/2-ai-plan.png) | ![Chat](screenshots/3-eco-coach.png) |
 
 ## Run it
-- **Live demo:** [paste your published app link here]
+- **Live demo:** [ecotrack](https://jayesh-s-patil.github.io/ecoTrack/)
 - **Locally:** download `ecotrack.html` and open it in a browser. The calculator and dashboard work offline. The AI plan and chat need the hosted version, and otherwise show rule-based tips.
 
 ## Limitations
@@ -48,4 +48,4 @@ Emission factors are approximate estimates, so results are indicative rather tha
 - School and community leaderboards
 
 ## Author
-[Your Name] – [Your College/Program]
+[Jayesh Patil] 
