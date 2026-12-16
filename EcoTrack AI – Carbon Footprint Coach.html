@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EcoTrack AI – Carbon Footprint Coach</title>
+<meta name="claude:search" content="EcoTrack AI is a carbon footprint calculator for individuals in India. You enter travel, electricity, diet, flights and waste, see a yearly emissions dashboard, and chat with an AI eco-coach that builds a personal reduction plan. Supports SDG 13 Climate Action.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f8f4;--card:#fff;--tx:#17301f;--mu:#5b6f61;--ac:#1f8a4c;--ac2:#e8f4ec;--bd:#d5e3d9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a13;--card:#17251c;--tx:#e6f2ea;--mu:#9bb5a4;--ac:#4cc27d;--ac2:#1e3326;--bd:#2b4033}}
+:root[data-theme="dark"]{--bg:#0f1a13;--card:#17251c;--tx:#e6f2ea;--mu:#9bb5a4;--ac:#4cc27d;--ac2:#1e3326;--bd:#2b4033}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:20px 16px 8px;max-width:960px;margin:auto}
+h1{margin:0;font-size:1.6rem}h1 span{color:var(--ac)}
+.sub{color:var(--mu);margin:4px 0 0}
+main{max-width:960px;margin:auto;padding:8px 16px 40px;display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:800px){main{grid-template-columns:340px 1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+h2{font-size:1.05rem;margin:0 0 10px}
+label{display:block;font-size:.85rem;color:var(--mu);margin:10px 0 3px}
+input,select,textarea{width:100%;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:var(--ac2);color:var(--ac)}
+button:disabled{opacity:.5}
+.big{font-size:2.4rem;font-weight:700;color:var(--ac);line-height:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--ac2);color:var(--ac);padding:3px 10px;border-radius:99px;font-size:.8rem;font-weight:600}
+.bar{display:grid;grid-template-columns:90px 1fr 58px;gap:8px;align-items:center;margin:8px 0;font-size:.9rem}
+.track{background:var(--ac2);border-radius:6px;height:14px;overflow:hidden}
+.fill{height:100%;background:var(--ac);border-radius:6px;transition:width .5s}
+#chat{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.m{padding:8px 12px;border-radius:12px;max-width:90%;white-space:pre-wrap}
+.u{background:var(--ac);color:#fff;align-self:flex-end}
+.a{background:var(--ac2);align-self:flex-start}
+.plan{white-space:pre-wrap}
+.hint{color:var(--mu);font-size:.82rem}
+.right{display:flex;flex-direction:column;gap:16px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌿 Eco<span>Track</span> AI</h1>
+<p class="sub">SDG 13 · Climate Action — know your carbon footprint, get an AI plan to cut it.</p>
+</header>
+<main>
+<section class="card">
+<h2>1. Your lifestyle</h2>
+<label>Daily commute (km, one way)</label><input id="km" type="number" min="0" value="12">
+<label>Main transport</label>
+<select id="mode"><option value="0.17">Car (petrol)</option><option value="0.07" selected>Two-wheeler</option><option value="0.05">Bus</option><option value="0.03">Train / Metro</option><option value="0">Walk / Cycle</option><option value="0.1">Auto-rickshaw / Taxi</option></select>
+<label>Electricity (kWh per month)</label><input id="kwh" type="number" min="0" value="180">
+<label>Diet</label>
+<select id="diet"><option value="0.9">Vegan</option><option value="1.2">Vegetarian</option><option value="1.9" selected>Mixed (some non-veg)</option><option value="2.8">Meat-heavy</option></select>
+<label>Domestic flights per year (return)</label><input id="dom" type="number" min="0" value="1">
+<label>International flights per year (return)</label><input id="intl" type="number" min="0" value="0">
+<label>Household waste</label>
+<select id="waste"><option value="0.2">Low (I recycle/compost)</option><option value="0.4" selected>Medium</option><option value="0.7">High</option></select>
+<div class="row" style="margin-top:14px"><button id="calc">Calculate footprint</button><button class="ghost" id="demo">Try sample</button></div>
+</section>
+
+<div class="right">
+<section class="card" id="dash">
+<h2>2. Dashboard</h2>
+<div class="row" style="gap:20px;align-items:flex-end">
+<div><div class="big" id="total">—</div><div class="hint">tonnes CO₂e / year</div></div>
+<div id="cmp" class="pill">Calculate to see results</div>
+</div>
+<div id="bars" style="margin-top:12px"></div>
+<p class="hint">India avg ≈ 2.0 t · World avg ≈ 4.7 t · 1.5 °C-aligned target ≈ 2.3 t per person. Estimates use approximate emission factors (grid ≈ 0.71 kg CO₂/kWh).</p>
+</section>
+
+<section class="card">
+<h2>3. AI action plan</h2>
+<button id="plan" disabled>Generate my personalised plan</button>
+<div id="planOut" class="plan" style="margin-top:10px"></div>
+</section>
+
+<section class="card">
+<h2>4. Ask the Eco-Coach</h2>
+<div id="chat"><div class="m a">Hi! Calculate your footprint, then ask me anything — “Is an EV worth it?”, “How do I cut my AC bill?”</div></div>
+<div class="row"><input id="q" placeholder="Ask a climate question…" style="flex:1"><button id="send" disabled>Send</button></div>
+<p class="hint" id="aiNote"></p>
+</section>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let R=null, sample=null;
+const NAMES={transport:"Transport",energy:"Electricity",food:"Food",flights:"Flights",waste:"Waste"};
+
+function calc(){
+  const t=+$("km").value*2*+$("mode").value*300/1000;
+  const e=+$("kwh").value*12*0.71/1000;
+  const f=+$("diet").value;
+  const fl=+$("dom").value*0.3+ +$("intl").value*2.0;
+  const w=+$("waste").value;
+  const parts={transport:t,energy:e,food:f,flights:fl,waste:w};
+  const total=Object.values(parts).reduce((a,b)=>a+b,0);
+  R={parts,total,inputs:{
+    commute_km_one_way:+$("km").value,transport:$("mode").selectedOptions[0].text,
+    kwh_month:+$("kwh").value,diet:$("diet").selectedOptions[0].text,
+    domestic_flights:+$("dom").value,intl_flights:+$("intl").value,waste:$("waste").selectedOptions[0].text}};
+  render();
+}
+function render(){
+  $("total").textContent=R.total.toFixed(2);
+  const ratio=R.total/2.3;
+  $("cmp").textContent=ratio<=1?"✅ Within 1.5 °C target":`${ratio.toFixed(1)}× the 1.5 °C target`;
+  const max=Math.max(...Object.values(R.parts),0.01);
+  const box=$("bars");box.textContent="";
+  Object.entries(R.parts).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
+    const d=document.createElement("div");d.className="bar";
+    const n=document.createElement("span");n.textContent=NAMES[k];
+    const tr=document.createElement("div");tr.className="track";
+    const fi=document.createElement("div");fi.className="fill";fi.style.width=(v/max*100)+"%";tr.appendChild(fi);
+    const val=document.createElement("span");val.textContent=v.toFixed(2)+" t";
+    d.append(n,tr,val);box.appendChild(d);
+  });
+  $("plan").disabled=false;$("send").disabled=false;
+}
+function ctx(){return "User footprint data (tonnes CO2e/yr): "+JSON.stringify(R.parts)+", total "+R.total.toFixed(2)+". Lifestyle: "+JSON.stringify(R.inputs)+". User lives in India."}
+
+function localPlan(){
+  const top=Object.entries(R.parts).sort((a,b)=>b[1]-a[1]);
+  const tips={
+    transport:"Shift 2–3 commute days to train/metro/bus or carpool; keep tyres inflated and consider an EV two-wheeler.",
+    energy:"Switch to 5-star inverter AC set at 24–26 °C, replace bulbs with LEDs, and consider rooftop solar (PM Surya Ghar subsidy).",
+    food:"Try 3 plant-based days a week; prefer local seasonal produce and avoid food waste.",
+    flights:"Replace short flights with trains and combine trips; fly economy and non-stop.",
+    waste:"Segregate wet/dry waste, compost kitchen scraps, and carry a cloth bag."};
+  return top.slice(0,3).map(([k,v],i)=>`${i+1}. ${NAMES[k]} (${v.toFixed(2)} t): ${tips[k]}`).join("\n");
+}
+async function ai(prompt,onText){
+  if(!sample) throw {code:"none"};
+  return sample(prompt,{onText,cache:false});
+}
+$("calc").onclick=calc;
+$("demo").onclick=()=>{$("km").value=18;$("mode").value="0.17";$("kwh").value=320;$("diet").value="2.8";$("dom").value=3;$("intl").value=1;$("waste").value="0.7";calc();};
+
+$("plan").onclick=async()=>{
+  const out=$("planOut");out.textContent="Thinking…";$("plan").disabled=true;
+  try{
+    await ai("You are EcoTrack, a practical climate coach for people in India. "+ctx()+"\nWrite a personalised action plan: 5 numbered actions ranked by impact, each with an estimated tonnes CO2e/yr saved and a cost level (free/low/high), then one line with total potential saving. Plain text, no markdown symbols, under 200 words.",
+      r=>{out.textContent=r.text});
+  }catch(e){out.textContent="AI unavailable here, showing rule-based plan:\n"+localPlan();}
+  $("plan").disabled=false;
+};
+async function send(){
+  const q=$("q").value.trim();if(!q||!R)return;
+  $("q").value="";
+  const c=$("chat");
+  const u=document.createElement("div");u.className="m u";u.textContent=q;c.appendChild(u);
+  const a=document.createElement("div");a.className="m a";a.textContent="…";c.appendChild(a);c.scrollTop=c.scrollHeight;
+  try{
+    await ai("You are EcoTrack's friendly eco-coach for India. Be concise (max 90 words), accurate, practical. "+ctx()+"\nQuestion: "+q,r=>{a.textContent=r.text;c.scrollTop=c.scrollHeight});
+  }catch(e){a.textContent="The AI coach isn't available in this view. Quick tip from your data:\n"+localPlan().split("\n")[0];}
+}
+$("send").onclick=send;
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+
+(async()=>{
+  try{
+    sample=await window.claude.use("sample");
+  }catch(e){sample=null}
+  $("aiNote").textContent=sample?"Powered by Claude. Your inputs are sent only to generate answers.":"AI is unavailable in this view; rule-based tips will be shown.";
+})();
+</script>
+</body>
+</html>
